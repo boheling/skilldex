@@ -49,8 +49,8 @@ dev = [
 skilldex = "skilldex.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/MinuteMighty/skilldex"
-Repository = "https://github.com/MinuteMighty/skilldex"
+Homepage = "https://github.com/boheling/skilldex"
+Repository = "https://github.com/boheling/skilldex"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/skilldex"]

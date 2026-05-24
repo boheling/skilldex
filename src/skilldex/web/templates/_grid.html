@@ -1,0 +1,10 @@
+{% from "_macros.html" import card %}
+{% if cards %}
+<section class="cards">
+  {% for entry in cards %}{{ card(entry) }}{% endfor %}
+</section>
+{% else %}
+<div class="empty">
+  No skills match. Clear filters or run <code>skilldex index</code>.
+</div>
+{% endif %}

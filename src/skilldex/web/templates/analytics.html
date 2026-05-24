@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import src_badge, trend_arrow %}
+{% block title %}skilldex · analytics{% endblock %}
+{% block content %}
+
+<section class="kpis">
+  <div class="kpi"><div class="label">Skills</div><div class="value">{{ summary.total }}</div></div>
+  <div class="kpi"><div class="label">Used</div><div class="value">{{ summary.used }}</div></div>
+  <div class="kpi"><div class="label">Dormant</div><div class="value">{{ summary.dormant }}</div></div>
+  <div class="kpi"><div class="label">Invocations</div><div class="value">{{ summary.invocations }}</div></div>
+  <div class="kpi"><div class="label">Families</div><div class="value">{{ source_rows|length }}</div></div>
+</section>
+
+<div class="grid-2">
+  <section class="block activity">
+    <header><h2>Activity · last 30 days</h2><span class="meta">peak {{ activity_peak }}/day</span></header>
+    {{ activity_bars|safe }}
+  </section>
+
+  <section class="block">
+    <header><h2>By family</h2></header>
+    <div class="source-strip">
+      {% for row in source_rows %}
+      {% set kind = 'user' if row.label == 'user' else ('project' if row.label == 'project' else ('plugin' if row.label.startswith('plugin:') else 'pack')) %}
+      <div class="source-row">
+        <span class="lbl">{{ src_badge(row.label) }}</span>
+        <span class="count">{{ row.count }}</span>
+        <span class="bar" style="--pct: {{ row.pct }}; --src: var(--src-{{ kind }}); grid-column: 1 / -1;"></span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="block">
+  <header><h2>Top {{ top_rows|length }} by usage</h2></header>
+  {% if top_rows %}
+  <ul class="analytics-bars">
+    {% for row in top_rows %}
+    <li>
+      <span class="name"><a href="/skill/{{ row.skill.id|urlencode }}">{{ row.skill.name }}</a> {{ src_badge(row.skill.source.label) }}</span>
+      <span class="bar" style="--pct: {{ row.pct }};"></span>
+      <span class="spark">{{ row.spark|safe }}</span>
+      <span class="total">{{ row.stats.total }} {{ trend_arrow(row.trend_dir) }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">No invocations yet.</div>
+  {% endif %}
+</section>
+
+<section class="block">
+  <header><h2>Dormant · never invoked ({{ dormant_rows|length }})</h2><a class="more" href="/skills?filter=dormant">open all →</a></header>
+  <div class="cards" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+    {% for row in dormant_rows[:24] %}
+    <a class="card dormant" href="/skill/{{ row.skill.id|urlencode }}">
+      <div class="top"><span class="name"><span class="text">{{ row.skill.name }}</span></span></div>
+      <p class="desc">{{ (row.skill.description or '(no description)')[:100] }}</p>
+      <div class="foot">{{ src_badge(row.skill.source.label) }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

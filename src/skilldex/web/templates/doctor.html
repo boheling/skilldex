@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}skilldex · doctor{% endblock %}
+{% block content %}
+
+<section class="search-hero">
+  <h1>Doctor</h1>
+  <p class="muted">Library health: name collisions, missing descriptions, weak triggers.</p>
+</section>
+
+<section class="kpis" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="kpi {% if counts.error %}err{% endif %}"><div class="label">errors</div><div class="value">{{ counts.error }}</div></div>
+  <div class="kpi {% if counts.warn %}warn{% endif %}"><div class="label">warnings</div><div class="value">{{ counts.warn }}</div></div>
+  <div class="kpi"><div class="label">info</div><div class="value">{{ counts.info }}</div></div>
+  <div class="kpi"><div class="label">total</div><div class="value">{{ total }}</div></div>
+</section>
+
+{% for sev in ['error', 'warn', 'info'] %}
+  {% set bucket = grouped.get(sev, []) %}
+  {% if bucket %}
+  <section class="block">
+    <header><h2 style="text-transform:capitalize;">{{ sev }}s</h2><span class="meta">{{ bucket|length }}</span></header>
+    <ul class="finding-list">
+      {% for f in bucket %}
+      <li class="finding {{ sev }}">
+        <span class="sev">{{ sev }}</span>
+        <div>
+          <code class="kind">{{ f.kind }}</code>
+          {% if f.skill_id %}<a href="/skill/{{ f.skill_id|urlencode }}">{{ f.skill_id }}</a>{% endif %}
+          <div class="msg">{{ f.message }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% endfor %}
+
+{% if total == 0 %}
+<div class="empty">All clear.</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}skilldex{% endblock %}</title>
+  <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4efe3" media="(prefers-color-scheme: light)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <script>
+    // Set theme before paint to avoid flash. Mode: 'light' | 'dark' | 'system'.
+    (function () {
+      try {
+        var mode = localStorage.getItem('skilldex-theme') || 'system';
+        var sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var resolved = mode === 'system' ? sys : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.setAttribute('data-theme-mode', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/skilldex.css">
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <script src="/static/skilldex.js" defer></script>
+</head>
+<body>
+  <header class="app">
+    <div class="wrap">
+      <div class="brand"><span class="ornament">✻</span><a href="/">skilldex</a></div>
+      <nav>
+        <a href="/"           class="{% if request.url.path == '/' %}active{% endif %}">Dashboard</a>
+        <a href="/skills"     class="{% if request.url.path.startswith('/skills') %}active{% endif %}">Skills</a>
+        <a href="/discover"   class="{% if request.url.path.startswith('/discover') %}active{% endif %}">Discover</a>
+        <a href="/analytics"  class="{% if request.url.path.startswith('/analytics') %}active{% endif %}">Analytics</a>
+        <a href="/doctor"     class="{% if request.url.path.startswith('/doctor') %}active{% endif %}">Doctor</a>
+      </nav>
+      <div class="search-box">
+        <span class="icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        </span>
+        <input
+          type="search"
+          name="q"
+          placeholder="Search skills…"
+          hx-get="/api/quick-search"
+          hx-trigger="keyup changed delay:120ms"
+          hx-target="#quick-results"
+          hx-swap="innerHTML"
+          autocomplete="off"
+        />
+        <span class="kbd">/</span>
+        <div id="quick-results"></div>
+      </div>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme" title="Theme: system → light → dark">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="app">
+    <div class="wrap">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer class="app">
+    <div class="wrap">local dashboard for your agentic skills</div>
+  </footer>
+</body>
+</html>

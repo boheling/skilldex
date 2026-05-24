@@ -1,0 +1,39 @@
+{% macro src_badge(label) %}
+  {%- set kind = 'user' if label == 'user' else ('project' if label == 'project' else ('plugin' if label.startswith('plugin:') else ('pack' if label.startswith('pack:') else 'user'))) -%}
+  {%- set short = label.split(':', 1)[1] if ':' in label else label -%}
+  <span class="src-badge {{ kind }}" title="{{ label }}"><span class="dot"></span>{{ short }}</span>
+{% endmacro %}
+
+{% macro usage_pill(stats) %}
+  {% if stats.total > 0 %}
+    <span class="usage-pill" title="total invocations">{{ stats.total }}×</span>
+  {% else %}
+    <span class="usage-pill dormant" title="never used">dormant</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro card(entry) %}
+<a class="card {% if entry.stats.total == 0 %}dormant{% endif %}" href="/skill/{{ entry.skill.id|urlencode }}">
+  <div class="top">
+    <span class="name">
+      <span class="text">{{ entry.skill.name }}</span>
+      {% if entry.collision %}<span class="collision-dot" title="name collision"></span>{% endif %}
+    </span>
+    {{ usage_pill(entry.stats) }}
+  </div>
+  <p class="desc">{{ entry.skill.description or "(no description)" }}</p>
+  <div class="foot">
+    {{ src_badge(entry.skill.source.label) }}
+    {% if entry.stats.last_used %}
+      <span class="muted" style="font-size:11px">{{ entry.stats.last_used.strftime('%Y-%m-%d') }}</span>
+    {% endif %}
+  </div>
+</a>
+{% endmacro %}
+
+{% macro trend_arrow(dir) %}
+  {% if dir == 'up' %}<span class="trend up">▲</span>
+  {% elif dir == 'down' %}<span class="trend down">▼</span>
+  {% else %}<span class="trend flat">—</span>
+  {% endif %}
+{% endmacro %}

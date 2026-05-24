@@ -1,0 +1,15 @@
+{% if results %}
+<div id="quick-results" class="quick-results">
+  {% for hit, s in results %}
+  <a class="qhit" href="/skill/{{ s.id|urlencode }}">
+    <div>
+      <div class="name">{{ s.name }}</div>
+      <div class="desc">{{ (s.description or '')[:140] }}</div>
+    </div>
+    <div class="score">{{ "%.2f"|format(hit.score) }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div id="quick-results" class="quick-results"><div class="empty">No matches.</div></div>
+{% endif %}

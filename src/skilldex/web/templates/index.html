@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}skilldex · skills{% endblock %}
+{% block content %}
+<section class="filters">
+  <a class="chip {% if not active_source %}active{% endif %}" href="/">all</a>
+  {% for s in sources %}
+    <a class="chip {% if active_source == s %}active{% endif %}" href="/?source={{ s|urlencode }}">{{ s }}</a>
+  {% endfor %}
+</section>
+<p class="muted">{{ total }} skills</p>
+<section class="grid">
+  {% for s in skills %}
+  <a class="card" href="/skill/{{ s.id|urlencode }}">
+    <div class="card-head">
+      <strong>{{ s.name }}</strong>
+      <span class="src">{{ s.source.label }}</span>
+    </div>
+    <p class="desc">{{ (s.description or "(no description)")[:160] }}{% if s.description and s.description|length > 160 %}…{% endif %}</p>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

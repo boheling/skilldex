@@ -1,0 +1,23 @@
+{% from "_macros.html" import src_badge, usage_pill %}
+{% if q and not results %}
+  <div class="empty">No hits for <code>{{ q }}</code>. Try broader wording or run <code>skilldex index</code>.</div>
+{% elif results %}
+  <div class="search-results">
+    {% for r in results %}
+    <a class="search-result" href="/skill/{{ r.skill.id|urlencode }}">
+      <span class="score">{{ "%.3f"|format(r.score) }}</span>
+      <div class="body">
+        <div class="name">
+          {{ r.skill.name }}
+          {% if r.collision %}<span class="collision-dot"></span>{% endif %}
+        </div>
+        <div class="desc">{{ (r.skill.description or '(no description)')[:220] }}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        {{ usage_pill(r.stats) }}
+        {{ src_badge(r.skill.source.label) }}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+{% endif %}

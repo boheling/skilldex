@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import src_badge, usage_pill, card %}
+{% block title %}skilldex · skills{% endblock %}
+{% block content %}
+
+<section class="search-hero">
+  <h1>Skills</h1>
+  <p class="muted">{{ summary.total }} total · {{ summary.used }} used · {{ summary.dormant }} dormant · {{ summary.collisions }} collisions</p>
+</section>
+
+<div class="toolbar">
+  <div class="group">
+    {% set filters = [('all','All','filter=all'),
+                      ('used','Used','filter=used'),
+                      ('dormant','Dormant','filter=dormant'),
+                      ('collisions','Collisions','filter=collisions')] %}
+    {% for k, lbl, qs in filters %}
+    <a href="?{{ qs }}{% if source %}&source={{ source|urlencode }}{% endif %}&sort={{ sort }}"
+       hx-get="/skills?{{ qs }}{% if source %}&source={{ source|urlencode }}{% endif %}&sort={{ sort }}"
+       hx-target="#grid-wrap" hx-push-url="true"
+       class="{% if filter == k %}active{% endif %}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="group">
+    {% set sorts = [('usage','Most used'),('recent','Recently used'),('name','Name'),('source','Source')] %}
+    {% for k, lbl in sorts %}
+    <a href="?sort={{ k }}&filter={{ filter }}{% if source %}&source={{ source|urlencode }}{% endif %}"
+       hx-get="/skills?sort={{ k }}&filter={{ filter }}{% if source %}&source={{ source|urlencode }}{% endif %}"
+       hx-target="#grid-wrap" hx-push-url="true"
+       class="{% if sort == k %}active{% endif %}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="spacer"></div>
+
+  {% if sources %}
+  <div class="group">
+    <a href="/skills?filter={{ filter }}&sort={{ sort }}"
+       hx-get="/skills?filter={{ filter }}&sort={{ sort }}"
+       hx-target="#grid-wrap" hx-push-url="true"
+       class="{% if not source %}active{% endif %}">All families</a>
+    {% for label, n in sources[:6] %}
+    {% set short = label.split(':', 1)[1] if ':' in label else label %}
+    <a href="?source={{ label|urlencode }}&filter={{ filter }}&sort={{ sort }}"
+       hx-get="/skills?source={{ label|urlencode }}&filter={{ filter }}&sort={{ sort }}"
+       hx-target="#grid-wrap" hx-push-url="true"
+       class="{% if source == label %}active{% endif %}">{{ short }} · {{ n }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div id="grid-wrap">
+  {% include "_grid.html" %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_macros.html" import src_badge, usage_pill, trend_arrow, card %}
+{% block title %}skilldex · {{ skill.name }}{% endblock %}
+{% block content %}
+
+<a class="back" href="/skills">← all skills</a>
+
+<section class="hero">
+  <div class="eyebrow">
+    {{ src_badge(skill.source.label) }}
+    {% if collisions %}<span class="src-badge" style="--src: var(--err); color: var(--err); border-color: color-mix(in srgb, var(--err) 30%, transparent); background: color-mix(in srgb, var(--err) 14%, transparent);"><span class="dot"></span>{{ collisions|length }} name collision{{ '' if collisions|length == 1 else 's' }}</span>{% endif %}
+  </div>
+  <h1>
+    {{ skill.name }}
+    {{ usage_pill(stats) }}
+  </h1>
+  <p class="desc">{{ skill.description or "(no description)" }}</p>
+</section>
+
+<div class="playground">
+  <div class="label">Playground · paste into Claude Code</div>
+  <div class="invocation">
+    <code>/{{ skill.name }}</code>
+    <button class="copy" data-copy="/{{ skill.name }}">Copy invocation</button>
+  </div>
+</div>
+
+<div class="detail-grid" style="margin-top: 20px;">
+  <div>
+    <section class="block">
+      <header>
+        <h2>Usage · last 30 days</h2>
+        <span class="meta">
+          {{ usage_pill(stats) }}
+          {% if trend_dir != 'flat' or trend_label != 'idle' %}
+            · {{ trend_arrow(trend_dir) }} {{ trend_label }}
+          {% endif %}
+        </span>
+      </header>
+      <div style="color: var(--accent);">{{ sparkline|safe }}</div>
+      <div class="stat-grid" style="margin-top: 14px;">
+        <div class="cell"><div class="label">total</div><div class="n">{{ stats.total }}</div></div>
+        <div class="cell"><div class="label">last 7d</div><div class="n">{{ stats.last_7d }}</div></div>
+        <div class="cell"><div class="label">last 30d</div><div class="n">{{ stats.last_30d }}</div></div>
+        <div class="cell">
+          <div class="label">last used</div>
+          <div class="n" style="font-size:14px; font-weight: 500;">
+            {% if stats.last_used %}{{ stats.last_used.strftime('%Y-%m-%d') }}{% else %}—{% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if skill.trigger_text and skill.trigger_text != skill.description %}
+    <section class="block">
+      <header><h2>Triggers</h2></header>
+      <pre class="triggers">{{ skill.trigger_text[:1400] }}</pre>
+    </section>
+    {% endif %}
+
+    {% if invocations %}
+    <section class="block">
+      <header>
+        <h2>Recent invocations</h2>
+        <span class="meta">showing {{ invocations|length }} of {{ invocations_total }}</span>
+      </header>
+      <table class="inv-table">
+        <thead><tr><th>when</th><th>project</th><th>session</th></tr></thead>
+        <tbody>
+          {% for i in invocations %}
+          <tr>
+            <td>{{ i.ts.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="muted">{{ i.project.split('/')[-1] }}</td>
+            <td class="muted">{{ i.session_id[:12] }}…</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+  </div>
+
+  <div>
+    {% if skill.allowed_tools %}
+    <section class="block">
+      <header><h2>Allowed tools</h2></header>
+      <div class="chips">
+        {% for t in skill.allowed_tools %}<span class="chip">{{ t }}</span>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if collisions %}
+    <section class="block">
+      <header><h2>Collisions</h2></header>
+      <div class="cards" style="grid-template-columns: 1fr;">
+        {% for other in collisions %}
+        <a class="card" href="/skill/{{ other.id|urlencode }}">
+          <div class="top"><span class="name"><span class="text">{{ other.name }}</span></span></div>
+          <p class="desc">{{ (other.description or '(no description)')[:160] }}</p>
+          <div class="foot">{{ src_badge(other.source.label) }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if siblings %}
+    <section class="block">
+      <header><h2>Others in {{ src_badge(skill.source.label) }}</h2></header>
+      <ul style="list-style:none; padding:0; margin:0; display:grid; gap:6px;">
+        {% for s in siblings %}
+        <li><a href="/skill/{{ s.id|urlencode }}">{{ s.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="block">
+      <header><h2>Path</h2></header>
+      <pre class="path">{{ skill.path }}</pre>
+    </section>
+  </div>
+</div>
+
+{% endblock %}

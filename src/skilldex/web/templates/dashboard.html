@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% from "_macros.html" import src_badge, usage_pill, trend_arrow %}
+{% block title %}skilldex · dashboard{% endblock %}
+{% block content %}
+
+<section class="kpis">
+  <div class="kpi accent">
+    <div class="label">Skills</div>
+    <div class="value">{{ summary.total }}</div>
+    <div class="sub">{{ source_rows|length }} families</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Used</div>
+    <div class="value">{{ summary.used }}</div>
+    <div class="sub">{{ (100 * summary.used / summary.total)|round|int if summary.total else 0 }}% of library</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Dormant</div>
+    <div class="value">{{ summary.dormant }}</div>
+    <div class="sub">never invoked</div>
+  </div>
+  <div class="kpi {% if summary.collisions %}warn{% endif %}">
+    <div class="label">Collisions</div>
+    <div class="value">{{ summary.collisions }}</div>
+    <div class="sub">same name, different sources</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Invocations · 30d</div>
+    <div class="value">{{ summary.invocations_30d }}</div>
+    <div class="sub">{{ summary.invocations_7d }} in last 7 days</div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <div>
+    <section class="block activity">
+      <header>
+        <h2>Activity · last 30 days</h2>
+        <span class="meta">peak {{ activity_peak }}/day</span>
+      </header>
+      {{ activity_bars|safe }}
+      <div class="caption">Every slash-command and Skill tool invocation across all sessions.</div>
+    </section>
+
+    <section class="block">
+      <header>
+        <h2>Top skills · by usage</h2>
+        <a class="more" href="/skills?sort=usage">all →</a>
+      </header>
+      {% if top_rows %}
+      <ol class="rank-list">
+        {% for row in top_rows %}
+        <li>
+          <span class="rank">{{ loop.index }}</span>
+          <span class="main">
+            <a class="name" href="/skill/{{ row.skill.id|urlencode }}">
+              <span class="text">{{ row.skill.name }}</span>
+              {% if row.collision %}<span class="collision-dot"></span>{% endif %}
+            </a>
+            <span class="sub">{{ src_badge(row.skill.source.label) }}</span>
+          </span>
+          <span class="spark">{{ row.spark|safe }}</span>
+          <span class="totals">
+            <div class="big">{{ row.stats.total }}</div>
+            <div class="trend {{ row.trend_dir }}">{{ trend_arrow(row.trend_dir) }} {{ row.trend_label }}</div>
+          </span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <div class="empty">Nothing invoked yet. Run <code>skilldex index</code> or start using skills.</div>
+      {% endif %}
+    </section>
+
+    <section class="block">
+      <header>
+        <h2>Hot on <a href="https://clawhub.ai" target="_blank" rel="noopener">ClawHub</a></h2>
+        <a class="more" href="/discover?source=clawhub">browse all →</a>
+      </header>
+      <p class="muted" style="font-size:12px; margin: -4px 0 10px;">
+        Trending community skills, matched to what you actually use. Ranking blends embedding similarity + downloads.
+      </p>
+      {% if clawhub_recs %}
+      <ul class="rec-list">
+        {% for h in clawhub_recs %}
+        <li data-kind="clawhub">
+          <span class="kind" title="relevance {{ '%.2f'|format(h.score) }}">★</span>
+          <div class="body">
+            <div class="name">
+              <a href="{{ h.homepage }}" target="_blank" rel="noopener">{{ h.display_name }}</a>
+              <span class="src-badge pack" style="--src: #c58cff;"><span class="dot"></span>clawhub</span>
+              {% if h.downloads %}<span class="chip" title="downloads">⇣ {{ h.downloads }}</span>{% endif %}
+              {% if h.stars %}<span class="chip" title="stars">★ {{ h.stars }}</span>{% endif %}
+              {% if h.installs %}<span class="chip" title="installs">⬇ {{ h.installs }}</span>{% endif %}
+            </div>
+            <div class="reason">{{ (h.summary or '')[:220] }}</div>
+          </div>
+          <button class="copy" data-copy="{{ h.install_cmd }}" style="font-size:11px; padding:6px 10px;">install</button>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="muted">
+        Couldn't reach <code>clawhub.ai</code>. Check your network and reload.
+      </div>
+      {% endif %}
+    </section>
+
+    {% if market_recs %}
+    <section class="block">
+      <header>
+        <h2>Uninstalled in your marketplaces</h2>
+        <a class="more" href="/discover?source=marketplaces">browse all →</a>
+      </header>
+      <p class="muted" style="font-size:12px; margin: -4px 0 10px;">
+        Plugins from marketplaces you've already added, not yet installed.
+      </p>
+      <ul class="rec-list">
+        {% for r in market_recs %}
+        <li data-kind="marketplaces">
+          <span class="kind">mkt</span>
+          <div class="body">
+            <div class="name">
+              <a href="{{ r.plugin.homepage or r.plugin.source_url or '#' }}" target="_blank" rel="noopener">{{ r.plugin.name }}</a>
+              <span class="src-badge pack"><span class="dot"></span>{{ r.plugin.marketplace }}</span>
+              {% if r.plugin.category %}<span class="chip">{{ r.plugin.category }}</span>{% endif %}
+            </div>
+            <div class="reason">{{ (r.plugin.description or '')[:160] }}</div>
+          </div>
+          <button class="copy" data-copy="{{ r.plugin.install_cmd }}" style="font-size:11px; padding:6px 10px;">install cmd</button>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+
+  <div>
+    <section class="block">
+      <header><h2>Library health</h2><a class="more" href="/doctor">open →</a></header>
+      <div class="doctor-stats">
+        <div class="stat error"><div class="label">errors</div><div class="n">{{ doctor_counts.error }}</div></div>
+        <div class="stat warn"><div class="label">warnings</div><div class="n">{{ doctor_counts.warn }}</div></div>
+        <div class="stat info"><div class="label">info</div><div class="n">{{ doctor_counts.info }}</div></div>
+      </div>
+      <p class="muted" style="margin-top:10px; font-size:12px;">
+        {{ doctor_total }} finding{{ '' if doctor_total == 1 else 's' }} across your library.
+      </p>
+    </section>
+
+    <section class="block">
+      <header><h2>Skill families</h2></header>
+      <div class="source-strip">
+        {% for row in source_rows %}
+        {% set label = row.label %}
+        {% set kind = 'user' if label == 'user' else ('project' if label == 'project' else ('plugin' if label.startswith('plugin:') else 'pack')) %}
+        <a class="source-row" href="/skills?source={{ label|urlencode }}" style="color:inherit;">
+          <span class="lbl">{{ src_badge(label) }}</span>
+          <span class="count">{{ row.count }}</span>
+          <span class="bar" style="--pct: {{ row.pct }}; --src: var(--src-{{ kind }}); grid-column: 1 / -1;"></span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="block">
+      <header><h2>Recent activity</h2></header>
+      {% if recent %}
+      <ul class="recent-list">
+        {% for r in recent %}
+        <li>
+          <span>
+            {% if r.skill %}
+              <a href="/skill/{{ r.skill.id|urlencode }}">{{ r.skill.name }}</a>
+            {% else %}
+              <span>{{ r.skill_name }}</span>
+            {% endif %}
+            <span class="proj">· {{ r.project.split('/')[-1] }}</span>
+          </span>
+          <time>{{ r.ts.strftime('%m/%d %H:%M') }}</time>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="muted">No recorded invocations yet.</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{% endblock %}

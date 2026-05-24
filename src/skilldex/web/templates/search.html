@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import src_badge %}
+{% block title %}skilldex · search{% endblock %}
+{% block content %}
+
+<section class="search-hero">
+  <h1>Semantic search</h1>
+  <form hx-get="/search" hx-target="#results" hx-trigger="keyup changed delay:180ms from:#q, submit"
+        hx-push-url="true">
+    <input id="q" name="q" type="search" value="{{ q }}"
+           placeholder="what do you want a skill for?" autofocus autocomplete="off">
+    <button type="submit" class="copy" style="background: var(--accent);">Search</button>
+  </form>
+  <p class="muted" style="margin-top:8px; font-size:12px;">Type the intent, not the name. Ranking uses cached embeddings.</p>
+</section>
+
+<div id="results">
+  {% include "_search_results.html" %}
+</div>
+
+{% endblock %}

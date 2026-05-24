@@ -1,0 +1,60 @@
+{% if source == 'clawhub' %}
+  {% if clawhub_hits %}
+  <div class="search-results">
+    {% for h in clawhub_hits %}
+    <div class="search-result">
+      <span class="score">{{ "%.2f"|format(h.score) }}</span>
+      <div class="body">
+        <div class="name">
+          <a href="{{ h.homepage }}" target="_blank" rel="noopener">{{ h.display_name }}</a>
+          <span class="src-badge pack"><span class="dot"></span>clawhub</span>
+          {% if h.downloads %}<span class="chip" title="downloads">↓ {{ h.downloads }}</span>{% endif %}
+          {% if h.stars %}<span class="chip" title="stars">★ {{ h.stars }}</span>{% endif %}
+          {% if h.installs %}<span class="chip" title="installs">⇩ {{ h.installs }}</span>{% endif %}
+        </div>
+        <div class="desc">{{ (h.summary or '(no summary)')[:260] }}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="copy" data-copy="{{ h.install_cmd }}">copy install</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif not reachable %}
+  <div class="empty">
+    Couldn't reach <code>clawhub.ai</code>. Check your network and reload, or browse your local marketplaces instead.
+  </div>
+  {% else %}
+  <div class="empty">No ClawHub skills matched. {% if q %}Try broader wording.{% endif %}</div>
+  {% endif %}
+{% else %}
+  {% if rows %}
+  <div class="search-results">
+    {% for r in rows %}
+    <div class="search-result">
+      <span class="score">{{ "%.2f"|format(r.score) }}</span>
+      <div class="body">
+        <div class="name">
+          {% if r.plugin.homepage or r.plugin.source_url %}
+          <a href="{{ r.plugin.homepage or r.plugin.source_url }}" target="_blank" rel="noopener">{{ r.plugin.name }}</a>
+          {% else %}{{ r.plugin.name }}{% endif %}
+          <span class="src-badge pack"><span class="dot"></span>{{ r.plugin.marketplace }}</span>
+          {% if r.plugin.category %}<span class="chip">{{ r.plugin.category }}</span>{% endif %}
+        </div>
+        <div class="desc">{{ (r.plugin.description or '(no description)')[:260] }}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="copy" data-copy="{{ r.plugin.install_cmd }}">copy install</button>
+        {% if r.plugin.source_url %}
+        <a href="{{ r.plugin.source_url }}" target="_blank" rel="noopener" class="chip">GitHub ↗</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    No plugins match. {% if q %}Try broader wording or <a href="/discover?source=marketplaces">clear the filter</a>.{% endif %}
+  </div>
+  {% endif %}
+{% endif %}

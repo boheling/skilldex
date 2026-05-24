@@ -1,0 +1,18 @@
+{% if q and not results %}
+  <p class="muted">No hits for <code>{{ q }}</code>. Have you run <code>skilldex index</code>?</p>
+{% elif results %}
+  <ol class="results">
+    {% for hit, skill in results %}
+    <li>
+      <a class="card" href="/skill/{{ skill.id|urlencode }}">
+        <div class="card-head">
+          <strong>{{ skill.name }}</strong>
+          <span class="score">{{ "%.3f"|format(hit.score) }}</span>
+          <span class="src">{{ skill.source.label }}</span>
+        </div>
+        <p class="desc">{{ (skill.description or "(no description)")[:200] }}</p>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+{% endif %}

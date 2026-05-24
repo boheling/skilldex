@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}skilldex · discover{% endblock %}
+{% block content %}
+
+<section class="search-hero">
+  <h1>Discover</h1>
+  {% if source == 'clawhub' %}
+  <p class="subtitle">Live from <a href="https://clawhub.ai" target="_blank" rel="noopener">clawhub.ai</a> — the OpenClaw community registry. Ranked by downloads + relevance to skills you use.</p>
+  {% else %}
+  <p class="subtitle">{{ total }} plugins in marketplaces you've configured locally, not yet installed{% if installed_count %} ({{ installed_count }} already installed){% endif %}.</p>
+  {% endif %}
+
+  <form hx-get="/discover" hx-target="#dlist" hx-swap="innerHTML" hx-push-url="true"
+        hx-trigger="keyup changed delay:220ms from:#q, submit">
+    <input type="hidden" name="source" value="{{ source }}">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <input id="q" name="q" type="search" value="{{ q }}"
+      placeholder="{% if source == 'clawhub' %}search clawhub…{% else %}filter marketplaces…{% endif %}"
+      autocomplete="off">
+    <button type="submit" class="copy">Search</button>
+  </form>
+</section>
+
+<div class="toolbar">
+  <div class="group">
+    <a href="?source=clawhub{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if source == 'clawhub' %}active{% endif %}">ClawHub (online)</a>
+    <a href="?source=marketplaces{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if source == 'marketplaces' %}active{% endif %}">Your marketplaces</a>
+  </div>
+
+  <div class="spacer"></div>
+
+  {% if source == 'clawhub' %}
+  <div class="group">
+    {% for k, lbl in [('relevance','Relevance'),('downloads','Downloads'),('stars','Stars'),('installs','Installs'),('name','Name')] %}
+    <a href="?source=clawhub&sort={{ k }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if sort == k %}active{% endif %}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="group">
+    {% for k, lbl in [('relevance','Relevance'),('name','Name'),('marketplace','Marketplace')] %}
+    <a href="?source=marketplaces&sort={{ k }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if category %}&category={{ category|urlencode }}{% endif %}" class="{% if sort == k %}active{% endif %}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+  {% if categories %}
+  <div class="group">
+    <a href="?source=marketplaces&sort={{ sort }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if not category %}active{% endif %}">All</a>
+    {% for c in categories %}
+    <a href="?source=marketplaces&category={{ c|urlencode }}&sort={{ sort }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if category == c %}active{% endif %}">{{ c }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+
+<div id="dlist">
+  {% include "_discover_list.html" %}
+</div>
+
+{% endblock %}
